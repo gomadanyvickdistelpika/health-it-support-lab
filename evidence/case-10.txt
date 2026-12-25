@@ -1,0 +1,32 @@
+##### CASE 10: wrong character set, accented names are damaged   (2026-12-25 14:26)
+
+===== BEFORE (healthy) =====
+MESSAGE TEST  admission LAB14264093 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14264093
+  2 arrived in EHR   OK    14:26:40 RECEIVED id=LAB14264093 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+
+===== BROKEN =====
+MESSAGE TEST  admission LAB14264362 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14264362
+  2 arrived in EHR   OK    14:26:43 RECEIVED id=LAB14264362 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÃN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  FAIL  sent TESTPATIENT^SIOBHÁN
+RESULT: FAIL
+SERVER LOG (router), new lines only
+  (nothing logged)
+ROUTER MESSAGE BROWSER, newest message
+  Source: status=TRANSFORMED sendAttempts=1
+  Send to EHR: status=SENT sendAttempts=1
+
+===== AFTER FIX =====
+MESSAGE TEST  admission LAB14264747 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14264747
+  2 arrived in EHR   OK    14:26:47 RECEIVED id=LAB14264747 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+
+CASE 10: VERIFIED - healthy, broken, then fixed

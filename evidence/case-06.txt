@@ -1,0 +1,63 @@
+##### CASE 6: PACS does not accept the scanner's image compression   (2026-12-25 14:19)
+
+===== BEFORE (healthy) =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:19:50 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | I: Sending Store Request: MsgID 1, (CT)
+      scanner log | I: Received Store Response (Status: 0x0000 - Success)
+  5 C-STORE (image)  OK    0x0000
+      scanner log | I: Releasing Association
+  6 image in archive OK
+RESULT: PASS
+
+===== BROKEN =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:19:50 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | E: No presentation context for 'CT Image Storage' has been accepted by the peer with 'RLE Lossless' transfer syntax for the SCU role
+  5 C-STORE (image)  FAIL  ValueError: No presentation context for 'CT Image Storage' has been accepted by the peer with 'RLE Lossless' transfer syntax for the SCU role
+      scanner log | I: Releasing Association
+RESULT: FAIL
+SERVER LOG (orthanc), new lines only
+  E1225 14:19:58.331552     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: TLS error: unexpected eof while reading
+  E1225 14:20:00.370512     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: TLS error: unexpected eof while reading
+  E1225 14:20:02.449989     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: OpenSSL I/O error (SSL_ERROR_SYSCALL)
+  I1225 14:20:02.467017     DICOM-SERVER CommandDispatcher.cpp:350] (dicom) Association Received from AET CT_SCANNER1 on IP 127.0.0.1
+  I1225 14:20:02.467017     DICOM-SERVER main.cpp:434] Incoming connection from AET CT_SCANNER1 on IP 127.0.0.1, calling AET LABPACS
+  I1225 14:20:02.467017     DICOM-SERVER CommandDispatcher.cpp:691] (dicom) Association Acknowledged (Max Send PDV: 16370) to AET CT_SCANNER1 on IP 127.0.0.1
+  I1225 14:20:02.471347          DICOM-0 main.cpp:469] Incoming Echo request from AET CT_SCANNER1 on IP 127.0.0.1, calling AET LABPACS
+  I1225 14:20:02.471347          DICOM-0 CommandDispatcher.cpp:988] (dicom) Received Echo Request
+  I1225 14:20:02.475415          DICOM-0 CommandDispatcher.cpp:956] (dicom) Finishing association with AET CT_SCANNER1 on IP 127.0.0.1: DUL Peer Requested Release
+  I1225 14:20:02.475415          DICOM-0 CommandDispatcher.cpp:964] (dicom) Association Release with AET CT_SCANNER1 on IP 127.0.0.1
+
+===== AFTER FIX =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:19:50 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | I: Sending Store Request: MsgID 1, (CT)
+      scanner log | I: Received Store Response (Status: 0x0000 - Success)
+  5 C-STORE (image)  OK    0x0000
+      scanner log | I: Releasing Association
+  6 image in archive OK
+RESULT: PASS
+
+CASE 6: VERIFIED - healthy, broken, then fixed

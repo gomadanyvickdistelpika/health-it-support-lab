@@ -1,0 +1,47 @@
+##### CASE 4: PACS certificate has expired   (2026-12-25 14:19)
+
+===== BEFORE (healthy) =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:18:26 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | I: Sending Store Request: MsgID 1, (CT)
+      scanner log | I: Received Store Response (Status: 0x0000 - Success)
+  5 C-STORE (image)  OK    0x0000
+      scanner log | I: Releasing Association
+  6 image in archive OK
+RESULT: PASS
+
+===== BROKEN =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  FAIL  [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)
+RESULT: FAIL
+SERVER LOG (orthanc), new lines only
+  E1225 14:19:20.763318     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: TLS error: unexpected eof while reading
+  E1225 14:19:22.812803     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: TLS error: unexpected eof while reading
+  E1225 14:19:24.890908     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: TLS error: ssl/tls alert certificate expired
+
+===== AFTER FIX =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:19:26 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | I: Sending Store Request: MsgID 1, (CT)
+      scanner log | I: Received Store Response (Status: 0x0000 - Success)
+  5 C-STORE (image)  OK    0x0000
+      scanner log | I: Releasing Association
+  6 image in archive OK
+RESULT: PASS
+
+CASE 4: VERIFIED - healthy, broken, then fixed

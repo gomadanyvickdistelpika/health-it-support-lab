@@ -1,0 +1,33 @@
+{
+  "Name": "LAB PACS (fake data)",
+  "StorageDirectory": "orthanc-db",
+  "IndexDirectory": "orthanc-db",
+  "HttpPort": 8042,
+  "HttpBindAddresses": [
+    "127.0.0.1"
+  ],
+  "RemoteAccessAllowed": false,
+  "AuthenticationEnabled": true,
+  "DicomAet": "LABPACS",
+  "DicomPort": 4242,
+  "DicomCheckCalledAet": true,
+  "DicomAlwaysAllowStore": false,
+  "DicomAlwaysAllowEcho": false,
+  "DicomModalities": {
+    "ct1": {
+      "AET": "CT_SCANNER1",
+      "Host": "127.0.0.1",
+      "Port": 11113
+    }
+  },
+  "AcceptedTransferSyntaxes": [
+    "1.2.840.10008.1.2",
+    "1.2.840.10008.1.2.1",
+    "1.2.840.10008.1.2.5"
+  ],
+  "DicomTlsEnabled": true,
+  "DicomTlsRemoteCertificateRequired": true,
+  "DicomTlsCertificate": "../certs/pacs.crt",
+  "DicomTlsPrivateKey": "../certs/pacs.key",
+  "DicomTlsTrustedCertificates": "../certs/pacs-trusted.pem"
+}

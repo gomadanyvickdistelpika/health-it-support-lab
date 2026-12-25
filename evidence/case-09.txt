@@ -1,0 +1,41 @@
+##### CASE 9: sender does not use MLLP framing   (2026-12-25 14:26)
+
+===== BEFORE (healthy) =====
+MESSAGE TEST  admission LAB14262583 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14262583
+  2 arrived in EHR   OK    14:26:25 RECEIVED id=LAB14262583 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+
+===== BROKEN =====
+MESSAGE TEST  admission LAB14262893 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      FAIL  no answer in 8 seconds
+RESULT: FAIL
+SERVER LOG (router), new lines only
+  ERROR 2026-12-25 14:26:36.395 [TCP Receiver Thread on ADT_TO_EHR (a1b2c3d4-0001-4000-8000-00000000ad01) < pool-15-thread-1] com.mirth.connect.connectors.tcp.TcpReceiver: Error receiving message (TCP Listener "Source" on channel a1b2c3d4-0001-4000-8000-00000000
+  com.mirth.connect.model.transmission.framemode.FrameStreamHandlerException: Start of message byte (<VT>) not detected. First byte received: M
+  	at com.mirth.connect.model.transmission.framemode.FrameStreamHandler.read(FrameStreamHandler.java:206)
+  	at com.mirth.connect.connectors.tcp.TcpReceiver$TcpReader.readBytes(TcpReceiver.java:813)
+  	at com.mirth.connect.connectors.tcp.TcpReceiver$TcpReader.call(TcpReceiver.java:620)
+  	at com.mirth.connect.connectors.tcp.TcpReceiver$TcpReader.call(TcpReceiver.java:511)
+  	at java.base/java.util.concurrent.FutureTask.run(Unknown Source)
+  	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+  	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+  	at java.base/java.lang.Thread.run(Unknown Source)
+  Caused by: com.mirth.connect.model.transmission.framemode.FrameStreamHandlerException: Start of message byte (<VT>) not detected. First byte received: M
+  	at com.mirth.connect.model.transmission.framemode.FrameStreamHandler.read(FrameStreamHandler.java:137)
+  	... 7 more
+ROUTER MESSAGE BROWSER, newest message
+  Source: status=TRANSFORMED sendAttempts=1
+  Send to EHR: status=SENT sendAttempts=1
+
+===== AFTER FIX =====
+MESSAGE TEST  admission LAB14263734 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14263734
+  2 arrived in EHR   OK    14:26:37 RECEIVED id=LAB14263734 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+
+CASE 9: VERIFIED - healthy, broken, then fixed

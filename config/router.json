@@ -1,0 +1,7 @@
+{
+  "incoming_charset": "UTF-8",
+  "ward_map": {
+    "ED": "EMERGENCY",
+    "ICU": "INTENSIVE-CARE"
+  }
+}

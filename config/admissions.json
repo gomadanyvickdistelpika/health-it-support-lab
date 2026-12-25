@@ -1,0 +1,6 @@
+{
+  "router_host": "127.0.0.1",
+  "router_port": 6661,
+  "mllp_framing": true,
+  "ward": "ED"
+}

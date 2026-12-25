@@ -1,0 +1,39 @@
+##### CASE 7: EHR is down, messages queue in the router   (2026-12-25 14:25)
+
+===== BEFORE (healthy) =====
+MESSAGE TEST  admission LAB14255828 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14255828
+  2 arrived in EHR   OK    14:25:58 RECEIVED id=LAB14255828 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+
+===== BROKEN =====
+MESSAGE TEST  admission LAB14260211 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14260211
+  2 arrived in EHR   FAIL  not in the EHR log
+  3 router queue     WARN  1 waiting
+RESULT: FAIL
+SERVER LOG (router), new lines only
+  (nothing logged)
+ROUTER MESSAGE BROWSER, newest message
+  Source: status=TRANSFORMED sendAttempts=1
+  Send to EHR: status=QUEUED sendAttempts=3
+    TCP Sender error
+    ERROR MESSAGE: Connection refused: getsockopt
+    java.net.ConnectException: Connection refused: getsockopt
+
+===== AFTER FIX =====
+MESSAGE TEST  admission LAB14260925 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14260925
+  2 arrived in EHR   OK    14:26:09 RECEIVED id=LAB14260925 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+Queue after the EHR came back: 0
+EHR log, last lines:
+  14:25:58 RECEIVED id=LAB14255828 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  14:26:08 RECEIVED id=LAB14260211 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  14:26:09 RECEIVED id=LAB14260925 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+
+CASE 7: VERIFIED - healthy, broken, then fixed

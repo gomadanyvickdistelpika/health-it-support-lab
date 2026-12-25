@@ -1,0 +1,6 @@
+{
+  "my_ae_title": "CT_SCANNER1",
+  "pacs_ae_title": "LABPACS",
+  "pacs_host": "localhost",
+  "pacs_port": 4242
+}

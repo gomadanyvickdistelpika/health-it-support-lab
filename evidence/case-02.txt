@@ -1,0 +1,53 @@
+##### CASE 2: scanner calls the PACS by the wrong name (AE title)   (2026-12-25 14:18)
+
+===== BEFORE (healthy) =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:18:26 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | I: Sending Store Request: MsgID 1, (CT)
+      scanner log | I: Received Store Response (Status: 0x0000 - Success)
+  5 C-STORE (image)  OK    0x0000
+      scanner log | I: Releasing Association
+  6 image in archive OK
+RESULT: PASS
+
+===== BROKEN =====
+IMAGE TEST  CT_SCANNER1 -> OLDPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:18:26 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | E: Association Rejected
+      scanner log | E: Result: Rejected Permanent, Source: Service User
+      scanner log | E: Reason: Called AE title not recognised
+  3 association      FAIL  (the PACS answered but refused the conversation)
+RESULT: FAIL
+SERVER LOG (orthanc), new lines only
+  E1225 14:18:49.440578     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: TLS error: unexpected eof while reading
+  E1225 14:18:51.515103     DICOM-SERVER CommandDispatcher.cpp:283] Receiving Association failed: OpenSSL I/O error (SSL_ERROR_SYSCALL)
+  I1225 14:18:51.532652     DICOM-SERVER CommandDispatcher.cpp:350] (dicom) Association Received from AET CT_SCANNER1 on IP 127.0.0.1
+  W1225 14:18:51.532652     DICOM-SERVER CommandDispatcher.cpp:629] Rejected association, because of a bad called AET in the request (OLDPACS)
+
+===== AFTER FIX =====
+IMAGE TEST  CT_SCANNER1 -> LABPACS at localhost:4242
+  1 network port     OK
+  2 TLS certificate  OK    TLSv1.3, PACS certificate valid until Dec 25 14:18:26 2027 GMT
+      scanner log | I: Requesting Association
+      scanner log | I: Association Accepted
+  3 association      OK
+      scanner log | I: Sending Echo Request: MsgID 1
+      scanner log | I: Received Echo Response (Status: 0x0000 - Success)
+  4 C-ECHO (ping)    OK    0x0000
+      scanner log | I: Sending Store Request: MsgID 1, (CT)
+      scanner log | I: Received Store Response (Status: 0x0000 - Success)
+  5 C-STORE (image)  OK    0x0000
+      scanner log | I: Releasing Association
+  6 image in archive OK
+RESULT: PASS
+
+CASE 2: VERIFIED - healthy, broken, then fixed

@@ -1,0 +1,42 @@
+##### CASE 8: new ward code has no mapping in the router   (2026-12-25 14:26)
+
+===== BEFORE (healthy) =====
+MESSAGE TEST  admission LAB14261264 for TESTPATIENT^SIOBHÁN, ward ED -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14261264
+  2 arrived in EHR   OK    14:26:12 RECEIVED id=LAB14261264 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=EMERGENCY^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+
+===== BROKEN =====
+MESSAGE TEST  admission LAB14261559 for TESTPATIENT^SIOBHÁN, ward ICU2 -> router 127.0.0.1:6661
+  1 reply (ACK)      FAIL  MSA|AE|LAB14261559|An Error Occurred Processing Message.
+  2 arrived in EHR   FAIL  not in the EHR log
+  3 router queue     OK    0 waiting
+RESULT: FAIL
+SERVER LOG (router), new lines only
+  (nothing logged)
+ROUTER MESSAGE BROWSER, newest message
+  Source: status=ERROR sendAttempts=1
+    Transformer error
+    ERROR MESSAGE: Error evaluating transformer
+    com.mirth.connect.server.MirthJavascriptTransformerException: 
+    CHANNEL:	ADT_TO_EHR
+    CONNECTOR:	sourceConnector
+    SCRIPT SOURCE:	TRANSFORMER
+    SOURCE CODE:	
+    LINE NUMBER:	107
+    DETAILS:	No EHR mapping for ward code 'ICU2'
+
+===== AFTER FIX =====
+MESSAGE TEST  admission LAB14262258 for TESTPATIENT^SIOBHÁN, ward ICU2 -> router 127.0.0.1:6661
+  1 reply (ACK)      OK    MSA|AA|LAB14262258
+  2 arrived in EHR   OK    14:26:22 RECEIVED id=LAB14262258 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=INTENSIVE-CARE-2^BED1
+  3 router queue     OK    0 waiting
+  4 name is correct  OK
+RESULT: PASS
+EHR log, last lines (the failed admission was reprocessed first):
+  14:26:19 RECEIVED id=LAB14261559 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=INTENSIVE-CARE-2^BED1
+  14:26:22 RECEIVED id=LAB14262258 type=ADT^A01 patient=TEST-0001^^^LAB^MR name=TESTPATIENT^SIOBHÁN ward=INTENSIVE-CARE-2^BED1
+
+CASE 8: VERIFIED - healthy, broken, then fixed

@@ -1,0 +1,6 @@
+downloads/
+tools/
+run/
+certs/
+config/lab-secrets.json
+__pycache__/
